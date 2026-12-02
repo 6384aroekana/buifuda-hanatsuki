@@ -40,7 +40,7 @@ ruby rt{font-size:.52em;color:var(--gold);letter-spacing:.02em;}
 .btn-main{background:linear-gradient(180deg,#f0d488,var(--gold) 55%,var(--gold-d));color:#2c1e05;box-shadow:0 3px 10px rgba(0,0,0,.45);}
 .btn-sub{background:var(--panel2);color:var(--ink);border:1px solid rgba(232,194,104,.5);}
 .btn-row{display:flex;gap:8px;}
-.btn-row .btn{flex:1;}
+.btn-row .btn{flex:1;font-size:15px;padding-left:6px;padding-right:6px;white-space:nowrap;}
 .small{font-size:12.5px;color:var(--ink-dim);line-height:1.6;}
 .center{text-align:center;}
 /* ---------- sakura (same petals as Buifuda High & Low: canvas, notched petal shape, slow sway + flutter) ---------- */
@@ -107,6 +107,8 @@ h2.screen-title{text-align:center;font-size:19px;margin:2px 0 6px;letter-spacing
 /* ---------- result (exception: this screen may scroll) ---------- */
 #screen-result{overflow-y:auto;-webkit-overflow-scrolling:touch;}
 #screen-result>*{flex:none;}
+#screen-answers{overflow-y:auto;-webkit-overflow-scrolling:touch;}
+#screen-answers>*{flex:none;}
 .final-score{text-align:center;}
 .final-score .pts{font-size:44px;font-weight:900;color:var(--gold);line-height:1.1;text-shadow:0 2px 10px rgba(0,0,0,.6);}
 .final-score .cnt{font-size:16px;margin-top:2px;}
@@ -120,6 +122,19 @@ table.review td{padding:4px 2px;border-bottom:1px solid rgba(232,194,104,.22);te
 table.review td.miss{color:#ff9a9a;}
 table.review td ruby rt{font-size:.52em;}
 .review-wrap{overflow-x:hidden;}
+/* ---------- answer key (title screen): card thumbnail + text per month ---------- */
+.answers-list{display:flex;flex-direction:column;}
+.ans-row{display:flex;align-items:center;gap:11px;padding:7px 2px;border-bottom:1px solid rgba(232,194,104,.22);}
+.ans-row:last-child{border-bottom:none;}
+.ans-card{width:52px;height:78px;object-fit:cover;border-radius:5px;border:1.5px solid #d9c48a;box-shadow:0 3px 8px rgba(0,0,0,.45);flex:none;}
+.ans-text{min-width:0;}
+.ans-month{font-size:16.5px;font-weight:700;line-height:1.5;}
+.ans-month ruby rt{font-size:.52em;color:var(--gold);}
+.ans-char{font-size:14px;color:var(--gold);line-height:1.4;margin-top:1px;letter-spacing:.04em;}
+.ans-detail{font-size:15.5px;line-height:1.6;margin-top:2px;}
+.ans-detail ruby rt{font-size:.52em;color:var(--gold);}
+.ans-label{display:inline-block;background:var(--panel2);border:1px solid rgba(232,194,104,.45);color:var(--gold);border-radius:999px;font-size:11px;padding:0 8px;margin:0 3px 0 10px;vertical-align:2px;letter-spacing:.05em;}
+.ans-label:first-child{margin-left:0;}
 /* ---------- screen capture (same as Buifuda High & Low) ---------- */
 .capture-btn{display:flex;align-items:center;justify-content:center;gap:8px;}
 .capture-btn svg{width:19px;height:19px;flex:0 0 auto;}
@@ -200,6 +215,7 @@ footer{text-align:center;color:var(--ink-dim);font-size:11px;margin-top:14px;lin
       <button class="btn btn-main" id="btnStart" data-i18n="start">はじめる</button>
       <div class="btn-row">
         <button class="btn btn-sub" id="btnHowto" data-i18n="howto">遊び方</button>
+        <button class="btn btn-sub" id="btnAnswers" data-i18n="answers">正解表</button>
         <button class="btn btn-sub" id="btnHistory" data-i18n="history">履歴</button>
       </div>
     </div>
@@ -251,6 +267,15 @@ footer{text-align:center;color:var(--ink-dim);font-size:11px;margin-top:14px;lin
     <a class="btn btn-main xshare" id="xShare" href="#" target="_blank" rel="noopener" data-i18n="shareX">𝕏 でシェア</a>
     <button class="btn btn-sub" id="btnAgain" data-i18n="again">もう一度あそぶ</button>
     <button class="btn btn-sub" id="btnResultHome" data-i18n="toTitle">タイトルへ</button>
+  </section>
+
+  <!-- ===== ANSWERS ===== -->
+  <section id="screen-answers" class="screen">
+    <h2 class="screen-title" data-i18n="answers">正解表</h2>
+    <div class="panel review-wrap">
+      <div class="answers-list" id="answersCols"></div>
+    </div>
+    <button class="btn btn-main" id="btnAnswersBack" data-i18n="back">もどる</button>
   </section>
 
   <!-- ===== HOWTO ===== -->
@@ -331,27 +356,27 @@ function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,
 
 /* ================= I18N ================= */
 var I18N={
- ja:{titleName:"花と月クイズ",yourName:"お名前",namePh:"ゲスト",chooseOshi:"推しを選ぶ",start:"はじめる",howto:"遊び方",history:"履歴",oshiTitle:"推しを選んでね（1〜3人）",oshiDesc:"推しの月の札が出ると、その月の間だけクイズ画面が金色に豪華になります。点数には影響しません。",decide:"これで決定",back:"もどる",quit:"タイトルへもどる",resultTitle:"結果発表",ptsUnit:"点",shareX:"𝕏 でシェア",again:"もう一度あそぶ",toTitle:"タイトルへ",reviewTitle:"12か月 ふくしゅう表",changelog:"変更履歴",clearHist:"履歴を消す",
+ ja:{titleName:"花と月クイズ",yourName:"お名前",namePh:"ゲスト",chooseOshi:"推しを選ぶ",start:"はじめる",howto:"遊び方",answers:"正解表",history:"履歴",oshiTitle:"推しを選んでね（1〜3人）",oshiDesc:"推しの月の札が出ると、その月の間だけクイズ画面が金色に豪華になります。点数には影響しません。",decide:"これで決定",back:"もどる",quit:"タイトルへもどる",resultTitle:"結果発表",ptsUnit:"点",shareX:"𝕏 でシェア",again:"もう一度あそぶ",toTitle:"タイトルへ",reviewTitle:"12か月 ふくしゅう表",changelog:"変更履歴",clearHist:"履歴を消す",
   qOf:"第{n}問",stepOf:"問い {n}/3",scoreNow:"{n}点",cardOf:"この札は {m}月",askWamei:"この月の和風月名は？",askFlower:"この月の花は？",askPair:"この月とペアの名前は？",correct:"⭕ 正解！",wrong:"❌ 残念…",answerIs:"答えは",next:"つぎへ",seeResult:"結果を見る",best:"自己ベスト：{n}点",noBest:"まだ記録がありません",oshiNow:"推し：{names}",noOshi:"推し未選択",correctCnt:"正解 {c} / 36",bonusGain:"推しボーナス +30点！",scoreBreak:"正解点 {base}点 ＋ 時間ボーナス {bonus}点 ＝ 合計 {total}点",playedAt:"{d} ／ {name} さん",emptyHist:"まだ履歴がありません。",confirmClear:"履歴を消しますか？（自己ベストも消えます）",needOshi:"推しを1人以上選んでね",specialDay:"🎉 今日は {name} さんの{what}！<br>おめでとうございます！",birthday:"お誕生日",debut:"デビュー記念日",cheer:"{names} さんが応援してるよ！",cheerSuffix:"さんが応援してるよ！",oshiCard:"✨ 推しの札！ ✨",totalTime:"合計時間：{time}",minSuffix:"分",secSuffix:"秒",
   rank36:"全問正解！花札マスターです🎴✨",rank30:"すごい！あと少しで全問正解！",rank24:"よく覚えました！ふくしゅう表で仕上げよう",rank15:"いい調子！ふくしゅう表で見直してみよう",rank0:"おつかれさま！ふくしゅう表で12か月を覚えよう",
   thMonth:"月",thWamei:"月名",thFlower:"花",thPair:"ペア",shareText:"ぶいふだ🎴花と月クイズで {pts}点（{c}/36正解）でした！ #ぶいふだ #花札",
   capture:"画面キャプチャ",captureNote:"<span class=\"cap-note-main\">画像を長押しすると保存できます</span><span class=\"cap-note-sub\">（パソコンでは「ダウンロード」からも保存できます）</span>",captureXPost:"X投稿",captureXHintShare:"「X投稿」で画像も一緒に投稿できます",captureXHintFallback:"画像は保存してから、Xの投稿に添付してね",download:"ダウンロード",closeCap:"閉じる",captureLabel:"キャプチャ画像",captureAlt:"キャプチャした画像",capPlayer:"{name} さん",capTitle:"ぶいふだ🎴花と月クイズ",
   howtoHtml:"<h3>あそびかた</h3><p>ぶいふだの札（全12か月）が1枚ずつ出てきます。1問につき3つの問いがあります。</p><ul><li>問い1：その月の<strong>和風月名</strong>（例：1月＝睦月）</li><li>問い2：その月の<strong>花</strong>（例：1月＝松）</li><li>問い3：その月と<strong>ペアの名前</strong>（例：1月＝鶴）</li></ul><p>選択肢は4つ。タップして答えてね。</p><h3>点数</h3><p>1つ正解で10点。全12問×3＝36問で、正解点は最大360点です。さらに、合計時間が3分（180秒）以内なら、残り秒数×1点の時間ボーナスが付きます（最大+180点）。3分を超えたら時間ボーナスは0点です。総合満点は540点。出題の順番は毎回ランダムです。点数は最後の結果画面でだけ表示され、内訳（正解点＋時間ボーナス）と合計時間、月ごとの所要時間も確認できます。</p><h3>推し</h3><p>タイトル画面から推しを1〜3人選べます。推しの月の札が出ると、その月の間だけ画面が金色に豪華になります（点数は変わりません）。推しのVさんの誕生日・デビュー記念日には、タイトル画面と推し選択画面に特別な表示が出ます。</p><h3>結果のキャプチャ</h3><p>結果画面の「画面キャプチャ」ボタンで、結果（合計点・内訳・正解数・合計時間・お名前・推し・日付）を1080×1350の和風画像にできます。画像を長押しで保存したり、対応端末では画像付きでそのままXへ投稿できます。</p>",
-  changelogHtml:"<h3>変更履歴</h3><p>ver 1.0（2026-12-02）公開。「花と月クイズ」初版。ぶいふだの札（全12か月）が1枚ずつ出て、各月に3つの問い（和風月名・花・ペアの名前）を答える全36問のクイズ。答えにはふりがなが付き、4つの選択肢からタップで回答。点数は結果画面だけに表示され、正解点（1問10点・最大360点）＋時間ボーナス（合計3分以内なら残り秒数×1点・最大+180点）で総合満点は540点。推しを1〜3人選べて、推しの札の月は画面が金色に豪華になる演出つき（誕生日・記念日には特別バナー）。結果画面には合計時間と月ごとの所要時間、12か月のふくしゅう表を表示。結果は1080×1350の和風キャプチャ画像として保存・X投稿が可能。履歴と自己ベストを記録し、UIは日本語・英語・韓国語の3言語対応。</p>"},
- en:{titleName:"Flower & Month Quiz",yourName:"Your name",namePh:"Guest",chooseOshi:"Choose your oshi",start:"Start",howto:"How to play",history:"History",oshiTitle:"Pick your oshi (1–3)",oshiDesc:"When your oshi's card comes up, the quiz screen turns golden and gorgeous for that month. Points are not affected.",decide:"Confirm",back:"Back",quit:"Back to title",resultTitle:"Results",ptsUnit:" pts",shareX:"Share on 𝕏",again:"Play again",toTitle:"To title",reviewTitle:"Review: all 12 months",changelog:"Changelog",clearHist:"Clear history",
+  changelogHtml:"<h3>変更履歴</h3><p>ver 1.0 初公開。</p>"},
+ en:{titleName:"Flower & Month Quiz",yourName:"Your name",namePh:"Guest",chooseOshi:"Choose your oshi",start:"Start",howto:"How to play",answers:"Answer Key",history:"History",oshiTitle:"Pick your oshi (1–3)",oshiDesc:"When your oshi's card comes up, the quiz screen turns golden and gorgeous for that month. Points are not affected.",decide:"Confirm",back:"Back",quit:"Back to title",resultTitle:"Results",ptsUnit:" pts",shareX:"Share on 𝕏",again:"Play again",toTitle:"To title",reviewTitle:"Review: all 12 months",changelog:"Changelog",clearHist:"Clear history",
   qOf:"Q{n}",stepOf:"Step {n}/3",scoreNow:"{n} pts",cardOf:"This card is month {m}",askWamei:"What is this month's traditional name?",askFlower:"What is this month's flower?",askPair:"What is paired with this month?",correct:"⭕ Correct!",wrong:"❌ Not quite…",answerIs:"Answer: ",next:"Next",seeResult:"See results",best:"Best: {n} pts",noBest:"No record yet",oshiNow:"Oshi: {names}",noOshi:"No oshi selected",correctCnt:"Correct {c} / 36",bonusGain:"Oshi bonus +30 pts!",scoreBreak:"Correct {base} pts + time bonus {bonus} pts = total {total} pts",playedAt:"{d} / {name}",emptyHist:"No history yet.",confirmClear:"Clear history? (Your best score will also be cleared)",needOshi:"Please pick at least 1 oshi",specialDay:"🎉 Today is {name}'s {what}!<br>Congratulations!",birthday:"birthday",debut:"debut anniversary",cheer:"{names} is cheering for you!",cheerSuffix:"is cheering for you!",oshiCard:"✨ Your oshi's card! ✨",totalTime:"Total time: {time}",minSuffix:"m ",secSuffix:"s",
   rank36:"Perfect! You are a Hanafuda Master 🎴✨",rank30:"Amazing! Almost perfect!",rank24:"Well remembered! Finish with the review table",rank15:"Good pace! Check the review table",rank0:"Good try! Learn all 12 months in the review table",
   thMonth:"Month",thWamei:"Name",thFlower:"Flower",thPair:"Pair",shareText:"I scored {pts} pts ({c}/36) on the Buifuda Flower & Month Quiz! #ぶいふだ #花札",
   capture:"Save Result Image",captureNote:"<span class=\"cap-note-main\">Long-press the image to save it</span><span class=\"cap-note-sub\">(On a computer, you can also use Download)</span>",captureXPost:"Post to X",captureXHintShare:"Post to X will include the image",captureXHintFallback:"Save the image first, then attach it to your X post",download:"Download",closeCap:"Close",captureLabel:"Captured image",captureAlt:"Captured image",capPlayer:"{name}",capTitle:"Buifuda 🎴 Flower & Month Quiz",
   howtoHtml:"<h3>How to play</h3><p>Buifuda cards (all 12 months) appear one by one. Each question has 3 steps.</p><ul><li>Step 1: the month's <strong>traditional Japanese name</strong> (e.g. January = 睦月)</li><li>Step 2: the month's <strong>flower</strong> (e.g. January = 松)</li><li>Step 3: the month's <strong>pair name</strong> (e.g. January = 鶴)</li></ul><p>There are 4 choices. Tap to answer. (Month names, flowers and pair names stay in Japanese — that's what you're learning!)</p><h3>Scoring</h3><p>10 points per correct answer: 12 questions × 3 = 36 answers, up to 360 points for correct answers. Plus, if your total time is within 3 minutes (180 seconds), you earn a time bonus of 1 point per remaining second (up to +180 points); over 3 minutes the time bonus is 0. The overall maximum is 540 points. Question order is shuffled every time. Your score is shown only on the final results screen, together with the breakdown (correct points + time bonus), your total time, and the time you took on each month.</p><h3>Oshi</h3><p>Pick 1–3 oshi from the title screen. When your oshi's card comes up, the quiz screen turns golden and gorgeous for that whole month (points are unaffected). On your oshi's birthday or debut anniversary, a special banner appears.</p><h3>Result capture</h3><p>Use the \"Save Result Image\" button on the results screen to turn your result (total points, the breakdown, correct count, total time, your name, your oshi and the date) into a 1080×1350 Japanese-style image. Long-press to save it, or — on devices that support it — post it straight to X with the image attached.</p>",
-  changelogHtml:"<h3>Changelog</h3><p>ver 1.0 (2026-12-02) — First release of \"Flower &amp; Month Quiz.\" The 12 Buifuda cards (one per month) appear one by one, and each month asks 3 questions — its traditional Japanese name, its flower, and its pair name — for 36 questions in total. Answers come with furigana readings, and you tap one of 4 choices to answer. Your score is shown only on the final results screen: correct-answer points (10 pts each, max 360) plus a time bonus (finish within 3 minutes to earn 1 pt per remaining second, up to +180), for an overall maximum of 540 points. Pick 1–3 oshi; when your oshi's card comes up, the screen turns golden and gorgeous for that month, with a special banner on birthdays and debut anniversaries. The results screen shows your total time, the time per month, and a review table of all 12 months. Results can be saved as a 1080×1350 Japanese-style capture image and posted to X. History and best score are recorded, and the UI is available in Japanese, English and Korean.</p>"},
- ko:{titleName:"꽃과 달 퀴즈",yourName:"이름",namePh:"게스트",chooseOshi:"최애 선택",start:"시작",howto:"게임 방법",history:"기록",oshiTitle:"최애를 골라 주세요 (1~3명)",oshiDesc:"최애의 달 패가 나오면 그 달 동안만 퀴즈 화면이 금색으로 화려해집니다. 점수에는 영향이 없습니다.",decide:"결정",back:"돌아가기",quit:"타이틀로 돌아가기",resultTitle:"결과 발표",ptsUnit:"점",shareX:"𝕏에 공유",again:"다시 하기",toTitle:"타이틀로",reviewTitle:"12개월 복습표",changelog:"변경 이력",clearHist:"기록 지우기",
+  changelogHtml:"<h3>Changelog</h3><p>ver 1.0 — First release.</p>"},
+ ko:{titleName:"꽃과 달 퀴즈",yourName:"이름",namePh:"게스트",chooseOshi:"최애 선택",start:"시작",howto:"게임 방법",answers:"정답표",history:"기록",oshiTitle:"최애를 골라 주세요 (1~3명)",oshiDesc:"최애의 달 패가 나오면 그 달 동안만 퀴즈 화면이 금색으로 화려해집니다. 점수에는 영향이 없습니다.",decide:"결정",back:"돌아가기",quit:"타이틀로 돌아가기",resultTitle:"결과 발표",ptsUnit:"점",shareX:"𝕏에 공유",again:"다시 하기",toTitle:"타이틀로",reviewTitle:"12개월 복습표",changelog:"변경 이력",clearHist:"기록 지우기",
   qOf:"{n}번 문제",stepOf:"질문 {n}/3",scoreNow:"{n}점",cardOf:"이 패는 {m}월",askWamei:"이 달의 일본 전통 달 이름은?",askFlower:"이 달의 꽃은?",askPair:"이 달과 짝인 이름은?",correct:"⭕ 정답!",wrong:"❌ 아쉬워요…",answerIs:"정답은 ",next:"다음",seeResult:"결과 보기",best:"자기 최고 기록: {n}점",noBest:"아직 기록이 없습니다",oshiNow:"최애: {names}",noOshi:"최애 미선택",correctCnt:"정답 {c} / 36",bonusGain:"최애 보너스 +30점!",scoreBreak:"정답 점수 {base}점 + 시간 보너스 {bonus}점 = 합계 {total}점",playedAt:"{d} / {name} 님",emptyHist:"아직 기록이 없습니다.",confirmClear:"기록을 지울까요? (최고 기록도 지워집니다)",needOshi:"최애를 1명 이상 골라 주세요",specialDay:"🎉 오늘은 {name} 님의 {what}!<br>축하합니다!",birthday:"생일",debut:"데뷔 기념일",cheer:"{names} 님이 응원하고 있어요!",cheerSuffix:"님이 응원하고 있어요!",oshiCard:"✨ 최애의 패! ✨",totalTime:"총 소요 시간: {time}",minSuffix:"분 ",secSuffix:"초",
   rank36:"전부 정답! 하나후다 마스터입니다🎴✨",rank30:"대단해요! 전問 정답까지 조금!",rank24:"잘 외웠어요! 복습표로 마무리해요",rank15:"좋은 페이스! 복습표를 확인해 보세요",rank0:"수고했어요! 복습표로 12개월을 외워 봐요",
   thMonth:"월",thWamei:"달 이름",thFlower:"꽃",thPair:"짝",shareText:"부이후다🎴꽃과 달 퀴즈에서 {pts}점 ({c}/36 정답)! #ぶいふだ #花札",
   capture:"화면 캡처",captureNote:"<span class=\"cap-note-main\">이미지를 길게 누르면 저장할 수 있습니다</span><span class=\"cap-note-sub\">(컴퓨터에서는 '다운로드'로도 저장할 수 있습니다)</span>",captureXPost:"X에 게시",captureXHintShare:"「X에 게시」로 이미지도 함께 게시할 수 있어요",captureXHintFallback:"이미지를 저장한 뒤 X 게시물에 첨부해 주세요",download:"다운로드",closeCap:"닫기",captureLabel:"캡처 이미지",captureAlt:"캡처한 이미지",capPlayer:"{name} 님",capTitle:"부이후다🎴꽃과 달 퀴즈",
   howtoHtml:"<h3>게임 방법</h3><p>부이후다 패(전 12개월)가 한 장씩 나옵니다. 1문제에 질문이 3개 있습니다.</p><ul><li>질문1: 그 달의 <strong>전통 달 이름</strong> (예: 1월＝睦月)</li><li>질문2: 그 달의 <strong>꽃</strong> (예: 1월＝松)</li><li>질문3: 그 달과 <strong>짝인 이름</strong> (예: 1월＝鶴)</li></ul><p>선택지는 4개. 눌러서 답하세요. (달 이름·꽃·짝 이름은 학습 내용이므로 일본어 그대로입니다)</p><h3>점수</h3><p>1개 정답에 10점. 전 12문제×3＝36문항으로 정답 점수는 최대 360점입니다. 여기에 총 소요 시간이 3분(180초) 이내이면 남은 초수×1점의 시간 보너스가 붙습니다 (최대 +180점). 3분을 넘기면 시간 보너스는 0점입니다. 종합 만점은 540점. 출제 순서는 매번 랜덤입니다. 점수는 마지막 결과 화면에서만 표시되며, 내역(정답 점수 + 시간 보너스)과 총 소요 시간, 달별 소요 시간도 확인할 수 있습니다.</p><h3>최애</h3><p>타이틀 화면에서 최애를 1~3명 고를 수 있습니다. 최애의 달 패가 나오면 그 달 동안만 화면이 금색으로 화려해집니다 (점수는 변하지 않습니다). 최애의 생일·데뷔 기념일에는 특별한 표시가 나옵니다.</p><h3>결과 캡처</h3><p>결과 화면의 '화면 캡처' 버튼으로 결과(합계 점수·내역·정답 수·총 소요 시간·이름·최애·날짜)를 1080×1350 일본풍 이미지로 만들 수 있습니다. 이미지를 길게 눌러 저장하거나, 지원하는 기기에서는 이미지를 첨부해 그대로 X에 게시할 수 있습니다.</p>",
-  changelogHtml:"<h3>변경 이력</h3><p>ver 1.0 (2026-12-02) 공개. 「꽃과 달 퀴즈」 첫 버전. 부이후다 패(전 12개월)가 한 장씩 나오고, 각 달마다 3개의 문제(일본 전통 월명·꽃·짝 이름)를 푸는 총 36문제 퀴즈. 정답에는 후리가나가 붙고, 4개의 선택지에서 탭해 답합니다. 점수는 결과 화면에서만 표시되며, 정답 점수(1문제 10점·최대 360점) + 시간 보너스(합계 3분 이내이면 남은 초수×1점·최대 +180점)로 종합 만점은 540점. 최애를 1~3명 고를 수 있고, 최애 패의 달은 화면이 금색으로 화려해지는 연출이 있으며(생일·기념일에는 특별 배너). 결과 화면에는 총 소요 시간과 달별 소요 시간, 12개월 복습표를 표시. 결과는 1080×1350 일본풍 캡처 이미지로 저장·X 게시가 가능. 기록과 최고 점수를 저장하고, UI는 일본어·영어·한국어 3개 언어를 지원합니다.</p>"}
+  changelogHtml:"<h3>변경 이력</h3><p>ver 1.0 첫 공개.</p>"}
 };
 var lang="ja";
 function t(key,vars){ var s=(I18N[lang]&&I18N[lang][key])||I18N.ja[key]||key; if(vars){ for(var k in vars){ s=s.replace("{"+k+"}",vars[k]); } } return s; }
@@ -603,6 +628,19 @@ function buildReview(){
     return html+"</table>";
   }
   wrap.innerHTML=half(MONTHS.slice(0,6))+half(MONTHS.slice(6,12));
+}
+
+/* ================= ANSWER KEY (from title) ================= */
+function buildAnswers(){
+  var wrap=document.getElementById("answersCols");
+  wrap.innerHTML=MONTHS.map(function(d){
+    var w=stepVal(d,"wamei"), f=stepVal(d,"flower"), p=stepVal(d,"pair");
+    return '<div class="ans-row"><img class="ans-card" src="'+cardSrc(d.m)+'" alt="'+d.m+'月の札">'
+      +'<div class="ans-text"><div class="ans-month">'+d.m+"月（"+ruby(w.t,w.r)+"）</div>"
+      +'<div class="ans-char">'+esc(CAST[d.m-1].name)+"</div>"
+      +'<div class="ans-detail"><span class="ans-label">'+STEPS[1].label[lang]+"</span>"+ruby(f.t,f.r)
+      +'<span class="ans-label">'+STEPS[2].label[lang]+"</span>"+ruby(p.t,p.r)+"</div></div></div>";
+  }).join("");
 }
 
 /* ================= HISTORY ================= */
@@ -1014,6 +1052,8 @@ document.addEventListener("DOMContentLoaded",function(){
   document.getElementById("btnHowtoBack").addEventListener("click",function(){ sndTap(); show("screen-title"); });
   document.getElementById("btnChangelog").addEventListener("click",function(){ sndTap(); show("screen-changelog"); });
   document.getElementById("btnChangelogBack").addEventListener("click",function(){ sndTap(); show("screen-howto"); });
+  document.getElementById("btnAnswers").addEventListener("click",function(){ sndTap(); buildAnswers(); show("screen-answers"); });
+  document.getElementById("btnAnswersBack").addEventListener("click",function(){ sndTap(); show("screen-title"); });
   document.getElementById("btnHistory").addEventListener("click",function(){ sndTap(); renderHistory(); show("screen-history"); });
   document.getElementById("btnHistBack").addEventListener("click",function(){ sndTap(); show("screen-title"); });
   var clearArmed=false;
